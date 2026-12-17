@@ -1,0 +1,82 @@
+pipeline {
+    agent any
+    
+    stages {
+        stage('Checkout') {
+            steps {
+                git branch: 'main', url: 'https://github.com/pushpanjalidudi/devops-project-murali.git'
+            }
+        }
+        stage('CQA') {
+            steps {
+                script {
+                    def scannerHome = tool 'mysonar';
+                        withSonarQubeEnv('mysonar') {
+                         sh """
+                                     ${scannerHome}/bin/sonar-scanner \
+                                          -Dsonar.projectKey=myproject \
+                                          -Dsonar.src=.\
+                                             -Dsonar.exclusions=node_modules/**,dist/**,build/**,coverage/** \
+                                        
+                                """
+                              }
+            }
+        }
+    }
+         stage('quality Gates'){
+         steps {
+             waitForQualityGate abortPipeline: true, credentialsId: 'sonar'
+         }
+         }
+         stage('Upload to Nexus') {
+    steps {
+        sh 'tar --exclude=node_modules -czf app.tar.gz app'
+        sh 'pwd; ls -lh'
+        nexusArtifactUploader(
+            nexusVersion: 'nexus3',
+            protocol: 'http',
+            nexusUrl: '100.55.137.2:8081',
+            credentialsId: 'nexus',
+            groupId: 'com.murali',
+            version: "1.0.${BUILD_NUMBER}",
+            repository: 'myrepo1',
+            artifacts: [[artifactId: 'myapp', classifier: '', file: 'app.tar.gz', type: 'tar.gz']]
+        )
+    }
+}
+        
+stage('Upload to S3') {
+    steps {
+        sh '''
+            echo "Uploading artifact to S3"
+            aws s3 cp app.tar.gz \
+            s3://devops-pushpa-app-bucket/myapp/app-${BUILD_NUMBER}.tar.gz \
+            --region us-east-1
+            echo "S3 upload completed successfully"
+        '''
+    }
+}
+
+         stage('Images') {
+             steps{
+                sh 'docker build -t appimage:v1 ./app'
+             }
+         }
+         stage("Trivy"){
+             steps{
+                 sh "trivy image appimage:v1 >> app.txt"
+             }
+         }
+         stage("Regestry"){
+             
+                 steps{
+                     script {
+                     withDockerRegistry(credentialsId: 'murali') {
+                        sh ' docker tag appimage:v1 chakalimurali/repo:app '
+                         sh 'docker push chakalimurali/repo:app '
+}
+                 }
+             }
+         }
+    }
+}
