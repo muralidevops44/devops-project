@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
       - name: nginx
-        image: muralitejsdocker/my-nginx-app:latest           # update with your Docker Hub username
+        image: chakalimurali/repo:app           # update with your Docker Hub username
         ports:
         - containerPort: 80
           ####### --- SENIOR LEVEL CONFIGS ---
