@@ -1,0 +1,16 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+crash.log
+
+# Secrets
+*.pem
+*.key
+.env
+kubeconfig
+
+# Misc
+node_modules/
+*.log
