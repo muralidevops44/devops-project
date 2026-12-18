@@ -42,7 +42,7 @@ pipeline {
             credentialsId: 'nexus',
             groupId: 'com.muralidevops',
             version: "1.0.${BUILD_NUMBER}",
-            repository: 'maven-releases-1',
+            repository: 'maven-releases',
             artifacts: [[artifactId: 'devops-project', classifier: '', file: 'app.tar.gz', type: 'tar.gz']]
         )
     }
