@@ -33,20 +33,20 @@ pipeline {
         }
 
         stage('Upload to Nexus') {
-            steps {
-                sh 'tar --exclude=node_modules --exclude=.git --exclude=app.tar.gz -czf app.tar.gz .'
-                nexusArtifactUploader(
-                    nexusVersion: 'nexus3',
-                    protocol: 'http',
-                    nexusUrl: '100.55.137.2:8081',
-                    credentialsId: 'nexus',
-                    groupId: 'com.murali',
-                    version: "1.0.${BUILD_NUMBER}",
-                    repository: 'myrepo1',
-                    artifacts: [[artifactId: 'devops-project', classifier: '', file: 'app.tar.gz', type: 'tar.gz']]
-                )
-            }
-        }
+    steps {
+        sh 'tar --exclude=node_modules --exclude=.git --exclude=app.tar.gz -czf app.tar.gz .'
+        nexusArtifactUploader(
+            nexusVersion: 'nexus3',
+            protocol: 'http',
+            nexusUrl: '3.87.237.126:8081',
+            credentialsId: 'nexus',
+            groupId: 'com.muralidevops',
+            version: "1.0.${BUILD_NUMBER}",
+            repository: 'maven-releases-1',
+            artifacts: [[artifactId: 'devops-project', classifier: '', file: 'app.tar.gz', type: 'tar.gz']]
+        )
+    }
+}
 
         stage('Upload to S3') {
             steps {
